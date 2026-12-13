@@ -21,6 +21,17 @@ This project adheres to [Semantic Versioning](https://semver.org/).
   They appear once that forecast has arrived. No configuration is needed
   and no panel needs resizing.
 
+### Security
+
+- **Dependency updates clear the advisories published since v0.62.0.** The
+  server moves to Go 1.26.12 for fixes in the standard HTTP library, and
+  takes patched releases of `golang.org/x/net` and `klauspost/compress`.
+  The Clerk SDK moves from 2.6.0 to 2.11.1, which replaces a JWT library
+  line that has no fixed release. Deployments that sign in through Clerk
+  should run a sign-in check after upgrading; this was verified by build
+  and tests only. Build-time tooling (`cross-spawn`, and `websocket-driver`
+  in the docs site) is also patched. (#319)
+
 ## [0.62.0] — 2026-10-28
 
 ### Added
