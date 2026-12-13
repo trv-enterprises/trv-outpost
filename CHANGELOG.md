@@ -6,6 +6,32 @@ prior releases are described in the git history (see `git tag`).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.63.0] — 2026-12-13
+
+### Added
+
+- **The weather display shows today's projected high and low.** The current
+  temperature used to stand alone, and the only highs and lows on the
+  widget started at tomorrow. Medium and large now show **High** and
+  **Low** beside the current temperature. Small shows them on their own
+  line under it, so the pair still fits a minimum-width tile when
+  temperatures reach three digits. The small variant's icon and text are
+  slightly smaller to make room. The numbers come from today's entry in the
+  daily forecast, so they cover the whole day, not only the hours so far.
+  They appear once that forecast has arrived. No configuration is needed
+  and no panel needs resizing.
+
+### Security
+
+- **Dependency updates clear the advisories published since v0.62.0.** The
+  server moves to Go 1.26.12 for fixes in the standard HTTP library, and
+  takes patched releases of `golang.org/x/net` and `klauspost/compress`.
+  The Clerk SDK moves from 2.6.0 to 2.11.1, which replaces a JWT library
+  line that has no fixed release. Deployments that sign in through Clerk
+  should run a sign-in check after upgrading; this was verified by build
+  and tests only. Build-time tooling (`cross-spawn`, and `websocket-driver`
+  in the docs site) is also patched. (#319)
+
 ## [0.62.0] — 2026-10-28
 
 ### Added

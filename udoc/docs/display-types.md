@@ -57,6 +57,7 @@ Displays current weather information for a configured location.
 ### Features
 - Current conditions display
 - Temperature, humidity, and other weather metrics
+- Today's projected high and low beside the current temperature
 - Automatic updates via MQTT subscription
 - Alert banner when a weather advisory is active for the location
 
@@ -66,8 +67,8 @@ Set **Weather Size** to choose how much the widget shows:
 
 | Variant | Shows | Give it at least |
 |---------|-------|------------------|
-| **Small** | Icon, temperature, conditions, location | 3 rows |
-| **Medium** | Current conditions, detail metrics, sunrise/sunset bar | 6 rows |
+| **Small** | Icon, temperature, today's high and low, conditions, location | 3 rows |
+| **Medium** | Current conditions with today's high and low, detail metrics, sunrise/sunset bar | 6 rows |
 | **Large** (default) | Everything above, plus hourly and 5-day forecasts | 10 rows |
 
 All variants need at least 7 columns.

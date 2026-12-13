@@ -72,7 +72,55 @@ function windDirection(deg) {
   return dirs[Math.round(deg / 45) % 8];
 }
 
-function CurrentConditions({ data }) {
+// A temperature as a finite number, or null. Number(null) and Number('')
+// are both 0, which would render as a convincing but false "0°" — so
+// missing and blank values are rejected before converting, while a real
+// zero survives.
+function toTemp(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+// Today's projected high / low. The daily forecast's first entry IS today
+// (DailyForecast skips it for exactly that reason), and Visual Crossing's
+// tempmax/tempmin for the current day blend the hours already observed with
+// the hours still forecast — so this is the day's expected range, not just
+// the range so far. Returns null until the daily topic has arrived, or if
+// the first entry lacks either number, so callers render nothing rather
+// than "NaN°".
+function todayRange(daily) {
+  const today = Array.isArray(daily) ? daily[0] : null;
+  if (!today) return null;
+  const high = toTemp(today.tempmax);
+  const low = toTemp(today.tempmin);
+  if (high === null || low === null) return null;
+  return { high: Math.round(high), low: Math.round(low) };
+}
+
+// Today's high and low. Stacked (medium / large) it sits beside the current
+// temperature and costs no extra height — the large variant has none to
+// spare in a kiosk-sized panel. Inline (small) it takes its own line, since
+// a short tile at minimum width has no room beside a three-digit reading.
+// Words rather than arrows: an arrow next to a live temperature reads as
+// "rising" / "falling".
+function TodayRange({ range, inline = false }) {
+  if (!range) return null;
+  return (
+    <div
+      className={`today-range${inline ? ' today-range--inline' : ''}`}
+      role="group"
+      aria-label={`Today's high ${range.high} degrees, low ${range.low} degrees`}
+    >
+      <span className="today-range__label">High</span>
+      <span className="today-range__value today-range__value--high">{range.high}°</span>
+      <span className="today-range__label">Low</span>
+      <span className="today-range__value today-range__value--low">{range.low}°</span>
+    </div>
+  );
+}
+
+function CurrentConditions({ data, range }) {
   if (!data) return null;
   return (
     <div className="weather-current">
@@ -80,7 +128,10 @@ function CurrentConditions({ data }) {
         {weatherIcon(data.icon, 100)}
       </div>
       <div className="weather-current__temp">
-        <span className="temp-value">{Math.round(data.temp)}°</span>
+        <div className="temp-row">
+          <span className="temp-value">{Math.round(data.temp)}°</span>
+          <TodayRange range={range} />
+        </div>
         <span className="temp-feels">Feels {Math.round(data.feelslike)}°</span>
         <span className="temp-conditions">{data.conditions}</span>
       </div>
@@ -96,18 +147,20 @@ function CurrentConditions({ data }) {
   );
 }
 
-// Small variant: one row — icon, temperature, then conditions and location
-// on a single subtitle line. Sized to fit a short, wide tile.
-function CurrentCompact({ data, location }) {
+// Small variant: icon beside three text lines — temperature, today's high
+// and low, then conditions and location on a single subtitle line. Sized
+// to fit a short, wide tile.
+function CurrentCompact({ data, location, range }) {
   if (!data) return null;
   const subtitle = [data.conditions, location].filter(Boolean).join(' · ');
   return (
     <div className="weather-compact">
       <div className="weather-compact__icon">
-        {weatherIcon(data.icon, 72)}
+        {weatherIcon(data.icon, 56)}
       </div>
       <div className="weather-compact__text">
         <span className="compact-temp">{Math.round(data.temp)}°F</span>
+        <TodayRange range={range} inline />
         {subtitle && <span className="compact-subtitle">{subtitle}</span>}
       </div>
     </div>
@@ -275,12 +328,14 @@ function WeatherDisplay({ config }) {
     );
   }
 
+  const range = todayRange(daily);
+
   // Small folds the location into the subtitle line and drops the alert
   // banner — there's no room for it, and the banner would dominate the tile.
   if (size === 'small') {
     return (
       <div className="weather-display weather-display--small">
-        <CurrentCompact data={current} location={location} />
+        <CurrentCompact data={current} location={location} range={range} />
       </div>
     );
   }
@@ -289,7 +344,7 @@ function WeatherDisplay({ config }) {
     <div className={`weather-display weather-display--${size}`}>
       <AlertBanner alerts={alerts} />
       {location && <div className="weather-location">{location}</div>}
-      <CurrentConditions data={current} />
+      <CurrentConditions data={current} range={range} />
       <SunBar data={current} />
       {size === 'large' && (
         <>
