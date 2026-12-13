@@ -31,13 +31,13 @@
   }
 }
 
-// Small variant — icon beside temperature, conditions and location beneath
+// Small variant — icon beside temperature, high / low, then conditions and location
 .weather-compact {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: spacing.$spacing-05;
-  padding: spacing.$spacing-03 spacing.$spacing-05;
+  gap: spacing.$spacing-04;
+  padding: spacing.$spacing-03 spacing.$spacing-04;
   min-width: 0;
 
   &__icon {
@@ -52,14 +52,14 @@
   }
 
   .compact-temp {
-    font-size: 2.75rem;
+    font-size: 2.5rem;
     font-weight: 400;
-    line-height: 1.05;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
   }
 
   .compact-subtitle {
-    font-size: 1.125rem;
+    font-size: 1rem;
     opacity: 0.6;
     white-space: nowrap;
     // `overflow: hidden` (required for the ellipsis) clips to the content
@@ -69,6 +69,71 @@
     line-height: 1.4;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+// Current temperature with today's high / low beside it (medium / large).
+.temp-row {
+  display: flex;
+  align-items: center;
+  gap: spacing.$spacing-05;
+  min-width: 0;
+}
+
+// Today's projected high and low. Mirrors the daily cards' emphasis: the
+// high at full strength, the low lighter. Sized to be read from across a
+// room — two 1.5rem rows fit inside the 3.5rem temperature line, so the
+// pair adds no height.
+.today-range {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: spacing.$spacing-03;
+  row-gap: spacing.$spacing-01;
+  flex-shrink: 0;
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums;
+
+  &__label {
+    font-size: 1rem;
+    color: var(--cds-text-secondary);
+  }
+
+  &__value {
+    font-size: 1.25rem;
+    // End-aligned so the degree marks line up when the two values differ
+    // in digits (104° over 98°).
+    text-align: end;
+  }
+
+  &__value--high {
+    font-weight: 600;
+  }
+
+  &__value--low {
+    font-weight: 400;
+    color: var(--cds-text-secondary);
+  }
+
+  // Small variant: one line, "High 69°  Low 55°", under the temperature.
+  &--inline {
+    display: flex;
+    row-gap: 0;
+    column-gap: spacing.$spacing-02;
+    line-height: 1.375rem;
+    white-space: nowrap;
+
+    .today-range__label {
+      font-size: 0.875rem;
+    }
+
+    .today-range__value {
+      font-size: 1.125rem;
+    }
+
+    .today-range__value--high {
+      margin-inline-end: spacing.$spacing-03;
+    }
   }
 }
 
