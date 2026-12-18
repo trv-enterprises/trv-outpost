@@ -21,6 +21,11 @@ This project adheres to [Semantic Versioning](https://semver.org/).
   stay visible. Panels with room to spare look as they did. Medium and
   small are unchanged.
 
+### Security
+
+- **`go-openapi/swag` moves to 0.27.1** to clear an advisory in its YAML
+  helper, published after v0.63.0. It is used only to serve the API docs.
+
 ## [0.63.0] — 2026-12-13
 
 ### Added
