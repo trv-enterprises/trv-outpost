@@ -279,14 +279,22 @@
   flex-shrink: 0;
 }
 
-// Forecast container
+// Forecast container. It takes whatever height the panel has left after
+// the alert banner, location, current conditions and sun bar — which on a
+// short panel with an alert showing is not much. Rather than hold a
+// minimum height and let the panel clip the bottom of the forecast, it is
+// a size container: the hourly list shows only whole rows, and the daily
+// cards step down through four densities (see the @container rules
+// below) so the days and their highs and lows always stay in view.
 .weather-forecasts {
   flex: 1;
   display: flex;
   gap: spacing.$spacing-02;
   padding: spacing.$spacing-03 spacing.$spacing-04 spacing.$spacing-04;
   overflow: hidden;
-  min-height: 180px ;
+  min-height: 0;
+  container-type: size;
+  container-name: weather-forecasts;
 }
 
 .forecast-label {
@@ -307,22 +315,32 @@
   flex-direction: column;
   min-height: 0;
 
+  // Whole rows only. Rows have a fixed height in a wrapping column: a row
+  // that does not fit wraps into a second column, which lies outside the
+  // list's width and is hidden. `space-between` then spreads the rows that
+  // did fit over the full height, so no gap is left at the bottom.
   .hourly-list {
     display: flex;
-    flex-direction: column;
-    gap: 3px;
+    flex-flow: column wrap;
+    justify-content: space-between;
+    align-content: flex-start;
+    row-gap: 3px;
     flex: 1;
     min-height: 0;
+    overflow: hidden;
   }
 
   .hourly-row {
     display: flex;
     align-items: center;
     gap: spacing.$spacing-02;
+    box-sizing: border-box;
+    width: 100%;
+    height: 1.625rem;
+    flex: none;
     padding: 2px spacing.$spacing-03;
     background-color: var(--cds-layer-02);
     border-radius: 6px;
-    flex: 1;
   }
 
   .hourly-time {
@@ -353,6 +371,9 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  // Without this the five cards size to their content and the last one
+  // is pushed out past the panel's right edge.
+  min-width: 0;
 
   .daily-cards {
     display: flex;
@@ -361,50 +382,119 @@
     min-height: 0;
   }
 
+  // Roomy layout (the default): day, icon, high and low staggered on two
+  // lines, then the chance of rain.
   .daily-card {
     flex: 1;
-    display: grid;
-    // day 15%, icon 20%, space 15%, high 13%, low 9%, precip 10%, bottom-pad 11%
-    grid-template-rows: 20% 23% 18% 13% 7% 6% 13%;
-    justify-items: center;
-    padding: 0 spacing.$spacing-02;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    padding: spacing.$spacing-02;
     background-color: var(--cds-layer-02);
     border-radius: 8px;
+    overflow: hidden;
   }
 
   .daily-day {
     font-size: 0.9375rem;
     font-weight: 700;
     letter-spacing: 0.05em;
-    align-self: center;
+    line-height: 1.25rem;
   }
 
   .daily-icon {
-    align-self: center;
+    display: flex;
+  }
+
+  .daily-temps {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    padding: 0 spacing.$spacing-02;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.375rem;
   }
 
   .daily-high {
     font-size: 1.125rem;
     font-weight: 600;
-    align-self: end;
-    justify-self: start;
-    padding-left: spacing.$spacing-02;
+    align-self: flex-start;
   }
 
   .daily-low {
     font-size: 1.125rem;
     opacity: 0.4;
     font-weight: 400;
-    align-self: start;
-    justify-self: end;
-    padding-right: spacing.$spacing-02;
+    align-self: flex-end;
   }
 
   .daily-precip {
     font-size: 0.875rem;
+    line-height: 1.125rem;
     color: var(--cds-link-primary);
     font-weight: 500;
-    align-self: center;
+  }
+}
+
+// Medium density: high and low share one line, the icon shrinks a step.
+// Everything is still shown.
+@container weather-forecasts (height < 11.5rem) {
+  .weather-daily {
+    .daily-card {
+      padding-inline: spacing.$spacing-01;
+    }
+
+    .daily-temps {
+      flex-direction: row;
+      justify-content: center;
+      gap: spacing.$spacing-02;
+      padding: 0;
+    }
+
+    // One line has to hold both numbers at three digits ("103° 98°").
+    .daily-high,
+    .daily-low {
+      align-self: auto;
+      font-size: 1rem;
+    }
+
+    .daily-icon .weather-icon {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+}
+
+// Tight: the section labels give way first — the rows and cards explain
+// themselves — and the cards close up.
+@container weather-forecasts (height < 8.5rem) {
+  .forecast-label {
+    display: none;
+  }
+
+  .weather-daily {
+    .daily-card {
+      padding: spacing.$spacing-01;
+    }
+
+    .daily-icon .weather-icon {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    .daily-temps {
+      gap: spacing.$spacing-02;
+    }
+  }
+}
+
+// Tightest (a short panel with an alert banner up): the chance of rain
+// goes too, so the day, icon, high and low still fit whole.
+@container weather-forecasts (height < 7rem) {
+  .weather-daily .daily-precip {
+    display: none;
   }
 }
 

@@ -188,7 +188,8 @@ function SunBar({ data }) {
 
 function HourlyForecast({ data }) {
   if (!data || data.length === 0) return null;
-  // Data is pre-filtered by the poller to next 24 hours; show first 8 in this compact view
+  // Data is pre-filtered by the poller to next 24 hours. Up to 8 are
+  // rendered; the stylesheet shows only as many whole rows as fit.
   const hours = data.slice(0, 8);
 
   return (
@@ -222,8 +223,10 @@ function DailyForecast({ data }) {
           <div key={i} className="daily-card">
             <span className="daily-day">{formatDay(d.datetime)}</span>
             <div className="daily-icon">{weatherIcon(d.icon, 40)}</div>
-            <span className="daily-high">{Math.round(d.tempmax)}°</span>
-            <span className="daily-low">{Math.round(d.tempmin)}°</span>
+            <div className="daily-temps">
+              <span className="daily-high">{Math.round(d.tempmax)}°</span>
+              <span className="daily-low">{Math.round(d.tempmin)}°</span>
+            </div>
             <span className="daily-precip">
               {d.precipprob > 20 ? `${Math.round(d.precipprob)}%` : '\u00A0'}
             </span>
