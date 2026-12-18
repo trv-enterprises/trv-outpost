@@ -6,6 +6,21 @@ prior releases are described in the git history (see `git tag`).
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.63.1] — 2026-12-18
+
+### Fixed
+
+- **The large weather display no longer cuts off its forecast in a short
+  panel.** The forecast area held a fixed minimum height, so when a weather
+  alert banner appeared in a panel with no room to spare, the bottom of the
+  forecast ran off the panel: a half-visible hourly row, and the daily
+  lows and rain chances missing. The forecast now fits the height it is
+  given. The hourly list shows only whole rows. The daily cards put the
+  high and low on one line when space is short, then drop the section
+  labels, and last the chance of rain, so each day's icon, high and low
+  stay visible. Panels with room to spare look as they did. Medium and
+  small are unchanged.
+
 ## [0.63.0] — 2026-12-13
 
 ### Added

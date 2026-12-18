@@ -73,10 +73,10 @@ Set **Weather Size** to choose how much the widget shows:
 
 All variants need at least 7 columns.
 
-:::caution Size medium and large for the alert banner
+:::caution Size medium for the alert banner
 The editor only enforces a 7 x 3 minimum — the floor for the *small*
-variant — so it will happily let you make a medium or large panel too
-short. Nothing warns you, and the panel looks fine most of the time.
+variant — so it will happily let you make a medium panel too short.
+Nothing warns you, and the panel looks fine most of the time.
 
 The catch is the **alert banner**: it appears only while a weather
 advisory is active for your location. A 4-row medium panel can look
@@ -84,5 +84,13 @@ correct for weeks and then clip the moment a heat advisory comes through.
 Size for the alert case up front and the bad-weather day takes care of
 itself.
 :::
+
+**Large adapts to its height.** The forecast takes whatever room is left
+under the current conditions, including when an alert banner appears. As
+the space shrinks, the hourly list shows fewer rows (always whole ones),
+and the daily cards put the high and low on one line, then drop the
+"Hourly" and "5-Day Forecast" labels, then the chance of rain. At 10 rows
+the days, icons, highs and lows all stay visible with a banner showing.
+Give it 12 rows or more to see the roomiest layout.
 
 ---
